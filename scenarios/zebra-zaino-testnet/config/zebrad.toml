@@ -1,60 +1,64 @@
 # Zebra Configuration for Testnet
 #
+# Based on zebrad generate output, modified for testnet with zaino indexer.
 # For detailed documentation, see:
-#   https://doc.zebra.zfnd.org/zebrad/config/
-#
-# This config is designed for testnet with zaino indexer integration.
+#   https://docs.rs/zebrad/latest/zebrad/config/struct.ZebradConfig.html
 
 [consensus]
 checkpoint_sync = true
+
+[health]
+# Health endpoint for Docker healthcheck
+listen_addr = "0.0.0.0:8080"
+enforce_on_test_networks = false
+min_connected_peers = 1
+ready_max_blocks_behind = 2
+ready_max_tip_age = "5m"
 
 [mempool]
 eviction_memory_time = "1h"
 tx_cost_limit = 80000000
 
+[metrics]
+# Uncomment to enable Prometheus metrics
+# endpoint_addr = "0.0.0.0:9999"
+
 [mining]
-# debug_like_zcashd = true
+internal_miner = false
 
 [network]
-# Testnet network
 network = "Testnet"
-# Listen for peer connections
 listen_addr = "0.0.0.0:18233"
-# Initial seed peers will be discovered automatically
+cache_dir = true
+crawl_new_peer_interval = "1m 1s"
+max_connections_per_ip = 1
+peerset_initial_target_size = 25
 
 [rpc]
 # JSON-RPC listen address (accessible within Docker network)
 listen_addr = "0.0.0.0:18232"
-
-# Enable cookie authentication for secure RPC access
-# Cookie file will be written to cookie_dir
-# enable_cookie_auth = true
-# cookie_dir = "/var/run/auth"
-
 # Indexer gRPC listen address (for Zaino read-state-service)
 indexer_listen_addr = "0.0.0.0:18230"
+cookie_dir = "/home/zebra/.cache/zebra"
+enable_cookie_auth = false
+debug_force_finished_sync = false
+parallel_cpu_threads = 0
 
 [state]
-# State cache directory (mounted as Docker volume)
 cache_dir = "/home/zebra/.cache/zebra"
-# Use RocksDB for state storage
 delete_old_database = true
 ephemeral = false
+should_backup_non_finalized_state = true
 
 [sync]
-# Checkpoint sync is enabled by default for faster initial sync
-checkpoint_sync = true
-# Download concurrency (tune based on resources)
-download_concurrency = 50
-# Lookback limit for reorg detection
-lookback_limit = 100
+checkpoint_verify_concurrency_limit = 1000
+download_concurrency_limit = 50
+full_verify_concurrency_limit = 20
+parallel_cpu_threads = 0
 
 [tracing]
-# Log filter level
 filter = "info"
-# Log to stdout
+buffer_limit = 128000
+use_color = true
+force_use_color = false
 use_journald = false
-
-[metrics]
-# Metrics endpoint (optional, for Prometheus scraping)
-# endpoint_addr = "0.0.0.0:9999"

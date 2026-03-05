@@ -1,0 +1,54 @@
+# Zebra 3.1.0 + Zaino 0.2.0-rc.4 for full testnet sync
+#
+# Usage:
+#   docker compose -f docker-compose.zebra-zaino.yml up -d
+#   docker compose -f docker-compose.zebra-zaino.yml logs -f
+
+services:
+  zebra:
+    image: zfnd/zebra:3.1.0
+    platform: linux/amd64
+    restart: unless-stopped
+    volumes:
+      - zebra-data:/home/zebra/.cache/zebra
+      - ./config/zebrad.toml:/home/zebra/.config/zebrad.toml:ro
+    ports:
+      - "18230:18230"  # indexer gRPC
+      - "18232:18232"  # JSON-RPC
+      - "8080:8080"    # health endpoint
+    networks:
+      - zebra-zaino
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:8080/ready || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 90s
+
+  zaino:
+    image: zingodevops/zaino:0.2.0-rc.4
+    platform: linux/amd64
+    restart: unless-stopped
+    depends_on:
+      zebra:
+        condition: service_healthy
+    environment:
+      - RUST_LOG=info
+    volumes:
+      - zaino-data:/home/container_user/.cache/zaino
+      - zebra-data:/home/container_user/.cache/zebra:ro
+      - ./config/zainod.toml:/home/container_user/zainod.toml:ro
+    ports:
+      - "8137:8137"   # gRPC lightwalletd
+      - "8237:8237"   # metrics
+    networks:
+      - zebra-zaino
+    command: ["start", "--config", "/home/container_user/zainod.toml"]
+
+volumes:
+  zebra-data:
+  zaino-data:
+
+networks:
+  zebra-zaino:
+    driver: bridge

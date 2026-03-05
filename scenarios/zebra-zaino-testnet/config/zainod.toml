@@ -1,0 +1,54 @@
+# Zaino Indexer Configuration for Testnet
+#
+# For detailed documentation, see:
+#   https://github.com/zingolabs/zaino
+#
+# Configuration sources are layered (highest priority first):
+#   1. Environment variables (prefix: ZAINO_)
+#   2. TOML configuration file
+#   3. Built-in defaults
+
+# Backend mode: 'fetch' uses Zebra's gRPC read-state-service
+backend = 'fetch'
+
+# Path to Zebra's state database (mounted read-only from zebra-data volume)
+zebra_db_path = '/home/container_user/.cache/zebra'
+
+# Network configuration
+network = 'Testnet'
+
+[grpc_settings]
+# gRPC listen address for lightwalletd clients
+# Use 0.0.0.0 to accept connections from outside the container
+listen_address = '0.0.0.0:8137'
+
+[validator_settings]
+# Zebra's indexer gRPC address (read-state-service)
+# Use 'zebra' hostname for Docker service discovery
+validator_grpc_listen_address = 'zebra:18230'
+
+# Zebra's JSON-RPC address
+validator_jsonrpc_listen_address = 'zebra:18232'
+
+# Authentication credentials
+# For cookie auth, use '__cookie__' as username and leave password empty
+validator_user = 'xxxxxx'
+validator_password = 'xxxxxx'
+
+[service]
+# Request timeout in seconds
+timeout = 30
+# Channel buffer size for concurrent operations
+channel_size = 32
+
+[storage.cache]
+# In-memory cache capacity
+capacity = 10000
+# Cache sharding (2^shard_power shards)
+shard_power = 4
+
+[storage.database]
+# Zaino's local database path
+path = '/home/container_user/.cache/zaino'
+# Database size limit in MB
+size = 128
